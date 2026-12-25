@@ -96,7 +96,19 @@ func (s *State) appSnapshot() sphgui.Snapshot {
 	return app.Snapshot()
 }
 
+// releaseTopMost drops the main window below system prompts such as the
+// certificate confirmation that start and stop can raise.
+func (s *State) releaseTopMost() {
+	s.mu.Lock()
+	w := s.win
+	s.mu.Unlock()
+	if w != nil && w.IsAlwaysOnTop() {
+		w.SetAlwaysOnTop(false)
+	}
+}
+
 func (s *State) toggle() {
+	s.releaseTopMost()
 	s.mu.Lock()
 	if s.starting || s.stopping || s.repairing {
 		s.mu.Unlock()
@@ -226,6 +238,7 @@ func (s *State) stopService() error {
 }
 
 func (s *State) repair() {
+	s.releaseTopMost()
 	s.mu.Lock()
 	if s.starting || s.stopping || s.repairing {
 		s.mu.Unlock()
