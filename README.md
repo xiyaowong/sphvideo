@@ -34,7 +34,10 @@ macOS 会请求确认证书信任。Linux 需要 GTK 3、`certutil`（libnss3-to
 
 ## 清理
 
-- 不写配置、日志、缓存或临时文件；下载任务是内存状态，退出即丢弃。
+- 不写配置、日志或临时文件；下载任务是内存状态，退出即丢弃。
+- 微信 4.2.x 修复下载按钮时，会把微信缓存的 LiteApp SDK 移到微信数据目录下的
+  `wxchannels-liteapp-sdk-backup`（只保留最近一次清理的备份），并在 `profiles`
+  根目录写入 `.wxchannels-liteapp-sdk-version` 标记，每个微信版本执行一次。
 - 根证书：Windows 本机证书区（`LocalMachine\Root`），安装和删除都不询问；
   macOS 登录钥匙串；Linux `~/.pki/nssdb`。退出时删除，异常退出由 watchdog
   删除。也可在主窗口点「修复网络」手动恢复。

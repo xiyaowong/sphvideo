@@ -398,8 +398,8 @@ func (c *Config) LoadConfig() error {
 		Key:         "proxy.skipInstallRootCert",
 		Type:        ConfigTypeBool,
 		Default:     false,
-		Description: "是否跳过安装根证书（需要自行手动信任/导入证书）",
-		Title:       "不安装根证书",
+		Description: "跳过根证书自动安装与系统信任校验，仍校验证书和私钥；新生成证书需手动安装并信任",
+		Title:       "跳过根证书自动安装",
 		Group:       "Proxy",
 		HotReload:   true,
 	})
@@ -429,6 +429,14 @@ func (c *Config) LoadConfig() error {
 		Title:       "Echo 日志",
 		Group:       "Debug",
 		HotReload:   true,
+	})
+	Register(ConfigField{
+		Key:         "log.enabled",
+		Type:        ConfigTypeBool,
+		Default:     false,
+		Description: "是否开启日志记录，默认关闭。开启时单个日志上限 50MB",
+		Title:       "启用日志",
+		Group:       "Log",
 	})
 	Register(ConfigField{
 		Key:          "inject.globalScript",
@@ -719,40 +727,6 @@ func (c *Config) LoadConfig() error {
 		Title:       "D1 Database Name",
 		Group:       "Cloudflare",
 		HotReload:   true,
-	})
-	Register(ConfigField{
-		Key:         "bridge.deploy.workerName",
-		Type:        ConfigTypeString,
-		Default:     "dm-bridge",
-		Description: "部署 Durable Objects Bridge 桥接/转发服务时使用的 Cloudflare Worker 名称",
-		Title:       "Bridge Worker 名称",
-		Group:       "Bridge",
-	})
-	Register(ConfigField{
-		Key:         "bridge.deploy.pagesProjectName",
-		Type:        ConfigTypeString,
-		Default:     "",
-		Description: "Bridge 管理页面的 Cloudflare Pages 项目名；留空时使用 <workerName>-admin",
-		Title:       "Bridge Pages 项目名",
-		Group:       "Bridge",
-	})
-	Register(ConfigField{
-		Key:         "bridge.deploy.token",
-		Type:        ConfigTypeString,
-		Default:     "",
-		Description: "部署为 BRIDGE_TOKEN secret 的设备连接凭证；不要分发给外部调用者",
-		Title:       "Bridge 设备 Secret",
-		Group:       "Bridge",
-		Sensitive:   true,
-	})
-	Register(ConfigField{
-		Key:         "bridge.deploy.adminToken",
-		Type:        ConfigTypeString,
-		Default:     "",
-		Description: "保护 Bridge 管理页面和调用 Token 管理 API 的独立管理员密码，不能与设备 Secret 相同",
-		Title:       "Bridge 管理员 Token",
-		Group:       "Bridge",
-		Sensitive:   true,
 	})
 	Register(ConfigField{
 		Key:         "bridge.enabled",

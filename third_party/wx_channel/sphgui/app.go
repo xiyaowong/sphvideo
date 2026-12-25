@@ -32,6 +32,7 @@ import (
 	"wx_channel/pkg/certificate"
 	"wx_channel/pkg/hermes"
 	"wx_channel/pkg/hermes/protocol"
+	"wx_channel/pkg/scraper/wxchannels"
 )
 
 // Options configures one run of the video-channel service.
@@ -94,6 +95,9 @@ type App struct {
 	adapter     adapter.RuntimeHandle
 	bus         *events.Bus
 
+	ctx    context.Context
+	cancel context.CancelFunc
+
 	mu            sync.Mutex
 	running       bool
 	pageConnected bool
@@ -140,16 +144,20 @@ func Start(opts Options) (*App, error) {
 	sqlDB.SetMaxOpenConns(1)
 	sqlDB.SetMaxIdleConns(1)
 
+	ctx, cancel := context.WithCancel(context.Background())
 	a := &App{
 		opts:      opts,
 		cfg:       cfg,
 		db:        box.DB,
 		sqlDB:     sqlDB,
 		bus:       events.NewBus(),
+		ctx:       ctx,
+		cancel:    cancel,
 		active:    make(map[int]Progress),
 		activeIDs: make(map[int]struct{}),
 	}
 	if err := a.setup(); err != nil {
+		cancel()
 		a.closeResources()
 		return nil, err
 	}
@@ -327,6 +335,9 @@ func (a *App) setup() error {
 	if err := a.interceptor.Start(); err != nil {
 		return fmt.Errorf("启动代理失败: %w", err)
 	}
+	if adapter.Get(wxchannelsadapter.PlatformID) != nil {
+		wxchannels.StartLiteAppCacheCleanup(a.ctx, a.cfg.Version, logger)
+	}
 
 	a.mu.Lock()
 	a.running = true
@@ -350,6 +361,10 @@ func (a *App) Stop() {
 		ids = append(ids, id)
 	}
 	a.running = false
+	if a.cancel != nil {
+		a.cancel()
+		a.cancel = nil
+	}
 	a.mu.Unlock()
 
 	for _, id := range ids {

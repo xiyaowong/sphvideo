@@ -17,7 +17,7 @@
 - https://github.com/ltaoo/wx_channels_download
 - MIT + Commons Clause
 - Copyright (c) 2025 ltaoo
-- Vendored at commit `c7d15d7e055a62090d6a98694cc986812f8d86f4` under
+- Vendored at commit `6a1e5483bdbea84035f9d19210d5e69fd1d9e94e` under
   `third_party/wx_channel`. Used for the interception, page runtime, and
   download engine; the admin frontend and unrelated platforms are excluded.
 
